@@ -9,12 +9,6 @@ dist
 .DS_Store
 coverage
 
-# Agent host state and historical local recovery artifacts stay outside source.
-.mirket/
-.agents/
-.claude/
-.codex/
-
 # Browser verification artifacts
 /test-results/
 /playwright-report/

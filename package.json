@@ -9,10 +9,11 @@
 	"scripts": {
 		"audit": "pnpm audit --prod && pnpm audit --audit-level high",
 		"build": "nuxt build",
-		"check": "pnpm lint && pnpm typecheck && pnpm test",
+		"check": "pnpm lint && pnpm typecheck && pnpm test && pnpm design:tokens --check",
 		"dev": "nuxt dev",
+		"design:tokens": "node scripts/design-tokens.mjs",
 		"generate": "nuxt generate",
-		"lint": "eslint nuxt.config.ts playwright.config.ts vitest.config.ts eslint.config.mjs pages utils tests",
+		"lint": "eslint nuxt.config.ts playwright.config.ts vitest.config.ts eslint.config.mjs pages utils tests scripts",
 		"postinstall": "nuxt prepare",
 		"preview": "serve .output/public --listen tcp://127.0.0.1:9335",
 		"test": "vitest run",

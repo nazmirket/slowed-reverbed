@@ -58,7 +58,7 @@ No database, API service, or account credentials are required to process audio.
 | `utils/audio-metadata.ts` | Cancellable metadata validation before full decoding |
 | `utils/*.test.ts` | Audio utility, timeout and cleanup regression tests |
 | `tests/browser/` | Real-browser audio journeys and failure probes |
-| `design/tokens.json` | Canonical palette; compile to `assets/css/tokens.css` with the selected Mirket `design_tokens` operation |
+| `design/tokens.json` | Palette source for the committed `assets/css/tokens.css` |
 | `public/` | Static assets and site metadata |
 | `docker/nginx.conf` | Static hosting and health endpoint |
 
@@ -72,15 +72,20 @@ browser's Web Audio capabilities.
 pnpm check
 pnpm run audit
 pnpm generate
+pnpm exec playwright install chromium
 pnpm test:browser
 ```
 
-`pnpm check` runs lint, type checks, and unit tests. Browser tests cover preview,
-stereo export, cancellation, corrupt-input recovery and URL cleanup.
+`pnpm check` runs lint, type checks, unit tests, and verifies that the committed
+palette CSS matches its source. Run `pnpm design:tokens` after editing the palette.
 The audit checks every production dependency and high-severity build-tool advisories.
-They use the Chromium selected by the active Mirket profile and launch the preview
-with the same Node executable as Playwright. GitHub CI uses the Chromium installed
-by its Playwright setup step.
+
+Playwright uses its managed Chromium build by default and launches the preview
+with the same Node executable. To use an existing Chromium binary, set
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE` to its absolute path when running
+`pnpm test:browser`. Browser tests cover preview, stereo export, cancellation,
+corrupt-input recovery, and URL cleanup.
+
 `pnpm preview` serves the generated site on loopback port 9335. `pnpm generate` writes the
 static site to `.output/public/`, ready for a static host. For audio or interface
 changes, also test file selection, preview, rendering, download, and error
@@ -122,7 +127,5 @@ Report reproducible bugs or suggest improvements through
 [GitHub Issues](https://github.com/nazmirket/slowed-reverbed/issues). Include your
 browser, input format, track duration, and the steps that reproduce the issue.
 
-[AGENTS.md](AGENTS.md) documents project-specific guidance for the installed
-Mirket Pi Durable host. Its launcher and selected capabilities are verified in
-the local host profile, not installed or configured by this repository. Use the
-normal application checks above for code changes.
+[AGENTS.md](AGENTS.md) documents application boundaries, verification, and
+container validation for contributors.
