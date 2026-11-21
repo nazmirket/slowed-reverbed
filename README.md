@@ -168,5 +168,5 @@ Report reproducible bugs or suggest improvements through
 [GitHub Issues](https://github.com/nazmirket/slowed-reverbed/issues). Include your
 browser, input format, track duration, and the steps that reproduce the issue.
 
-[AGENTS.md](AGENTS.md) documents ownership, project records, and verification
-for contributors.
+[AGENTS.md](AGENTS.md) documents application boundaries, verification, and
+container validation for contributors.
