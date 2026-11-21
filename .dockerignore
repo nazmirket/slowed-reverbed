@@ -1,7 +1,9 @@
 .git
 .gitignore
+.work
 .nuxt
 .output
+dist
 coverage
 node_modules
 pnpm-debug.log

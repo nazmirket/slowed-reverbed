@@ -9,6 +9,11 @@ dist
 .DS_Store
 coverage
 
-# Browser verification artifacts
+/.work/temp/
+/.work/recover/
+/.work/stashes/
+/.work/routines/
+
+# Legacy browser artifacts and optional HTML reports
 /test-results/
 /playwright-report/
