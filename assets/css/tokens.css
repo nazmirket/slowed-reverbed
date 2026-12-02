@@ -4,13 +4,13 @@
 
 :root {
   --background: #101116;
-  --background-glow: #222331;
+  --background-glow: #282640;
   --panel: #171920;
   --surface: #20222c;
   --line: #454754;
   --text: #f3eef2;
   --muted: #babac8;
-  --signal: #ffa18a;
-  --signal-hover: #ffc0af;
+  --signal: #ff9c78;
+  --signal-peak: #ffdb86;
   --alert: #ffd0c8;
 }

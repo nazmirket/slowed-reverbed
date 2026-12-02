@@ -2,7 +2,9 @@
 	<div class="site-frame">
 		<main>
 			<section class="hero" aria-labelledby="page-title">
-				<img class="hero-art" src="/nightscape.svg" width="720" height="336" alt="" />
+				<div class="cover" :class="{ 'cover-playing': isPlaying }" aria-hidden="true">
+					<img src="/nightscape.svg" width="720" height="336" alt="" />
+				</div>
 				<div class="hero-copy">
 					<h1 id="page-title">Slowed <span>&amp; Reverbed</span></h1>
 					<p class="hero-description">Slow down audio, add reverb, and export a WAV.</p>
@@ -43,10 +45,20 @@
 					@dragleave="handleDragLeave"
 					@drop.prevent="handleDrop"
 				>
-					<div class="source-copy">
-						<h3>Drop an audio file</h3>
-						<p>MP3, WAV, M4A, FLAC, OGG, or WebM</p>
-						<p>Max. 150 MiB, 20 minutes</p>
+					<div class="source-prompt">
+						<svg class="source-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+							<path
+								d="M5 15v2m5-5v8m6-13v18m6-14v10m5-6v2"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+							/>
+						</svg>
+						<div class="source-copy">
+							<h3>Drop an audio file</h3>
+							<p>MP3, WAV, M4A, FLAC, OGG, or WebM</p>
+							<p>Max. 150 MiB, 20 minutes</p>
+						</div>
 					</div>
 					<button
 						ref="chooseButton"
@@ -88,6 +100,13 @@
 									type="range"
 									:min="MIN_SLOWDOWN_PERCENT"
 									:max="MAX_SLOWDOWN_PERCENT"
+									:style="{
+										'--range-fill': rangeFill(
+											slowdown,
+											MIN_SLOWDOWN_PERCENT,
+											MAX_SLOWDOWN_PERCENT,
+										),
+									}"
 									:disabled="!!busy"
 								/>
 								<p>{{ playbackRate }}&times; speed. Also lowers pitch.</p>
@@ -103,6 +122,9 @@
 									type="range"
 									:min="MIN_REVERB_LEVEL"
 									:max="MAX_REVERB_LEVEL"
+									:style="{
+										'--range-fill': rangeFill(reverb, MIN_REVERB_LEVEL, MAX_REVERB_LEVEL),
+									}"
 									:disabled="!!busy"
 								/>
 							</div>
@@ -263,6 +285,10 @@ const statusMessage = computed(() => {
 	if (preview.value) return 'Preview ready.'
 	return ''
 })
+
+function rangeFill(value: number, min: number, max: number) {
+	return `${((value - min) / (max - min)) * 100}%`
+}
 
 function focusAfterUpdate(target: Readonly<Ref<HTMLElement | null>>) {
 	const previousFocus = document.activeElement

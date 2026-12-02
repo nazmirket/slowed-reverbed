@@ -7,6 +7,7 @@
 	font-family: 'Avenir Next', Avenir, 'Trebuchet MS', sans-serif;
 	font-synthesis: none;
 	--mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+	--signal-gradient: linear-gradient(110deg, var(--signal-peak), var(--signal));
 }
 
 *,
@@ -17,11 +18,13 @@
 body {
 	margin: 0;
 	min-height: 100vh;
-	background: radial-gradient(
-		ellipse at 75% 0%,
-		var(--background-glow),
-		transparent 44rem
-	);
+	background:
+		radial-gradient(
+			ellipse 38rem 20rem at 28% 0%,
+			color-mix(in srgb, var(--signal) 17%, transparent),
+			transparent
+		),
+		radial-gradient(ellipse 47rem 29rem at 78% 6%, var(--background-glow), transparent);
 }
 h1,
 h2,
@@ -65,11 +68,28 @@ input {
 }
 
 .hero {
+	position: relative;
+	isolation: isolate;
 	display: grid;
 	grid-template-columns: clamp(4rem, 15vw, 8.25rem) minmax(0, 1fr);
 	align-items: center;
 	gap: clamp(0.85rem, 3vw, 1.65rem);
 	padding-block: clamp(1.6rem, 5vw, 3.5rem) 1.4rem;
+}
+
+.hero::before {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	inset: 0 0 0 28%;
+	background: repeating-radial-gradient(
+		ellipse at 76% 102%,
+		transparent 0 14px,
+		currentColor 15px 16px,
+		transparent 17px 21px
+	);
+	color: color-mix(in srgb, var(--signal-peak) 32%, transparent);
+	mask-image: radial-gradient(ellipse 65% 155% at 64% 104%, #000, transparent 54%);
 }
 
 .hero h1 {
@@ -85,6 +105,14 @@ input {
 	color: var(--signal);
 }
 
+@supports (background-clip: text) {
+	.hero h1 span {
+		background: var(--signal-gradient);
+		background-clip: text;
+		color: transparent;
+	}
+}
+
 .hero-description {
 	max-width: 43ch;
 	color: var(--muted);
@@ -92,16 +120,49 @@ input {
 	line-height: 1.42;
 }
 
-.hero-art {
+.cover {
+	position: relative;
+	isolation: isolate;
+	border-radius: 0.35rem;
+	background: var(--signal-gradient);
+	padding: 1px;
+	box-shadow: 0 0 2.6rem color-mix(in srgb, var(--signal) 22%, transparent);
+}
+
+.cover img {
 	display: block;
 	width: 100%;
 	height: auto;
 	aspect-ratio: 1;
 	object-fit: cover;
 	object-position: 68% center;
-	border: 1px solid var(--line);
 	background: var(--surface);
-	border-radius: 0.3rem;
+	border-radius: 0.29rem;
+}
+
+.cover::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border: 1px solid var(--signal);
+	border-radius: inherit;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.cover-playing::after {
+	animation: cover-echo 1.05s ease-out;
+}
+
+@keyframes cover-echo {
+	from {
+		opacity: 0.85;
+		transform: scale(1);
+	}
+	to {
+		opacity: 0;
+		transform: scale(1.22);
+	}
 }
 
 @keyframes reveal {
@@ -118,9 +179,22 @@ input {
 .workbench {
 	position: relative;
 	padding: clamp(0.95rem, 3vw, 1.5rem);
-	border: 1px solid var(--line);
-	border-radius: 0.45rem;
-	background: var(--panel);
+	border: 1px solid transparent;
+	border-radius: 0.65rem;
+	background:
+		linear-gradient(
+				145deg,
+				color-mix(in srgb, var(--panel) 89%, var(--signal)),
+				var(--panel) 44%
+			)
+			padding-box,
+		linear-gradient(
+				140deg,
+				color-mix(in srgb, var(--signal) 46%, var(--line)),
+				var(--line) 36%
+			)
+			border-box;
+	box-shadow: 0 1.4rem 3rem color-mix(in srgb, var(--background) 66%, transparent);
 }
 
 .deck-heading {
@@ -148,15 +222,25 @@ input {
 }
 
 .steps li {
+	position: relative;
 	padding-block: 0.35rem;
-	border-bottom: 2px solid transparent;
-	transition:
-		color 160ms,
-		border-color 160ms;
+	transition: color 160ms;
+}
+.steps li::after {
+	content: '';
+	position: absolute;
+	inset: auto 0 0;
+	height: 2px;
+	background: var(--signal-gradient);
+	transform: scaleX(0);
+	transform-origin: left;
+	transition: transform 240ms ease-out;
 }
 .steps li[aria-current] {
 	color: var(--signal);
-	border-color: currentColor;
+}
+.steps li[aria-current]::after {
+	transform: none;
 }
 .steps span {
 	margin-inline-end: 0.2em;
@@ -184,6 +268,12 @@ input {
 
 .source-empty {
 	border-style: dashed;
+	border-color: color-mix(in srgb, var(--signal) 21%, var(--line));
+	background-image: radial-gradient(
+		ellipse at 0% 100%,
+		color-mix(in srgb, var(--signal) 9%, transparent),
+		transparent 63%
+	);
 	transition:
 		background-color 160ms,
 		border-color 160ms;
@@ -194,7 +284,28 @@ input {
 }
 
 .source-empty.is-dragging {
-	background: color-mix(in srgb, var(--signal) 10%, var(--surface));
+	background-color: color-mix(in srgb, var(--signal) 10%, var(--surface));
+}
+
+.source-prompt {
+	display: flex;
+	align-items: center;
+	gap: clamp(0.65rem, 2vw, 1rem);
+}
+
+.source-icon {
+	width: clamp(2.3rem, 7vw, 3rem);
+	aspect-ratio: 1;
+	flex: none;
+	padding: 0.4rem;
+	border-radius: 0.4rem;
+	border: 1px solid color-mix(in srgb, var(--signal) 45%, var(--line));
+	color: var(--signal-peak);
+	background: linear-gradient(
+		145deg,
+		color-mix(in srgb, var(--signal) 17%, var(--surface)),
+		var(--surface)
+	);
 }
 .source-copy h3,
 .output h3 {
@@ -247,14 +358,45 @@ input {
 	color: var(--signal);
 }
 .effect-control input {
+	appearance: none;
 	width: 100%;
 	height: 2rem;
 	margin: 0.2rem 0;
-	accent-color: var(--signal);
+	background: transparent;
 	cursor: pointer;
+	--track-fill:
+		var(--signal-gradient) left / var(--range-fill, 0%) 100% no-repeat, var(--line);
+}
+.effect-control input::-webkit-slider-runnable-track {
+	height: 0.35rem;
+	border-radius: 1rem;
+	background: var(--track-fill);
+}
+.effect-control input::-moz-range-track {
+	height: 0.35rem;
+	border-radius: 1rem;
+	background: var(--track-fill);
+}
+.effect-control input::-webkit-slider-thumb {
+	appearance: none;
+	width: 0.95rem;
+	height: 0.95rem;
+	margin-top: -0.3rem;
+	border: 2px solid var(--surface);
+	border-radius: 50%;
+	background: var(--signal-peak);
+}
+.effect-control input::-moz-range-thumb {
+	box-sizing: border-box;
+	width: 0.95rem;
+	height: 0.95rem;
+	border: 2px solid var(--surface);
+	border-radius: 50%;
+	background: var(--signal-peak);
 }
 .effect-control input:disabled {
 	cursor: default;
+	opacity: 0.55;
 }
 .output {
 	margin-top: 0.75rem;
@@ -329,10 +471,18 @@ input {
 	}
 }
 
-.hero-art,
+.cover,
+.hero-copy,
+.workbench,
 .effects,
 .output {
-	animation: reveal 220ms ease-out;
+	animation: reveal 300ms ease-out both;
+}
+.hero-copy {
+	animation-delay: 45ms;
+}
+.workbench {
+	animation-delay: 90ms;
 }
 .output-actions {
 	display: flex;
@@ -366,10 +516,18 @@ input {
 }
 .button-primary {
 	color: var(--background);
-	background: var(--signal);
+	background: var(--signal-gradient);
+	box-shadow: 0 0.35rem 1.3rem color-mix(in srgb, var(--signal) 24%, transparent);
+	transition:
+		box-shadow 160ms,
+		transform 160ms;
 }
 .button-primary:hover:not(:disabled) {
-	background: var(--signal-hover);
+	box-shadow: 0 0.45rem 1.5rem color-mix(in srgb, var(--signal) 42%, transparent);
+	transform: translateY(-1px);
+}
+.button-primary:active:not(:disabled) {
+	transform: none;
 }
 .button-secondary {
 	border-color: var(--line);
@@ -411,6 +569,9 @@ input {
 	.site-frame {
 		width: min(100% - 2rem, 36rem);
 	}
+	.hero::before {
+		opacity: 0.5;
+	}
 	.effects-controls {
 		grid-template-columns: 1fr;
 		gap: 0.75rem;
@@ -424,7 +585,10 @@ input {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.hero-art,
+	.cover,
+	.cover-playing::after,
+	.hero-copy,
+	.workbench,
 	.effects,
 	.output,
 	.playback-indicator.is-playing span,
@@ -432,7 +596,39 @@ input {
 		animation: none;
 	}
 	.steps li,
-	.source-empty {
+	.steps li::after,
+	.source-empty,
+	.button-primary {
 		transition: none;
+	}
+	.button-primary:hover:not(:disabled) {
+		transform: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.hero h1 span {
+		color: CanvasText;
+	}
+	.workbench {
+		border-color: GrayText;
+	}
+	.steps li[aria-current] {
+		border-bottom: 2px solid Highlight;
+	}
+	.button-primary {
+		border-color: ButtonText;
+	}
+	.effect-control input::-webkit-slider-runnable-track {
+		background: GrayText;
+	}
+	.effect-control input::-moz-range-track {
+		background: GrayText;
+	}
+	.effect-control input::-webkit-slider-thumb {
+		background: Highlight;
+	}
+	.effect-control input::-moz-range-thumb {
+		background: Highlight;
 	}
 }
