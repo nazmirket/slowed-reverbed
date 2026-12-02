@@ -3,12 +3,13 @@ import { readFile } from 'node:fs/promises'
 
 async function openStudio(page: Page) {
 	await page.goto('/')
-	await page.waitForFunction(
-		() =>
-			Boolean(
-				(document.querySelector('#__nuxt') as (HTMLElement & { __vue_app__?: unknown }) | null)
-					?.__vue_app__,
-			),
+	await page.waitForFunction(() =>
+		Boolean(
+			(
+				document.querySelector('#__nuxt') as
+					(HTMLElement & { __vue_app__?: unknown }) | null
+			)?.__vue_app__,
+		),
 	)
 }
 
@@ -73,11 +74,11 @@ test('preview, stereo export, cleanup and corrupt-file recovery stay local', asy
 	})
 	await openStudio(page)
 	await page.getByLabel('Audio source file', { exact: true }).setInputFiles(stereoWav())
-	await page.getByRole('button', { name: 'Create my version' }).click()
-	await expect(page.getByText('Your version is ready')).toBeVisible()
+	await page.getByRole('button', { name: 'Prepare preview' }).click()
+	await expect(page.getByText('Preview and export')).toBeVisible()
 	await page.getByRole('button', { name: 'Play preview' }).click()
-	await expect(page.getByRole('button', { name: 'Pause preview' })).toBeVisible()
-	await page.getByRole('button', { name: 'Pause preview' }).click()
+	await expect(page.getByRole('button', { name: 'Stop preview' })).toBeVisible()
+	await page.getByRole('button', { name: 'Stop preview' }).click()
 	const downloadPromise = page.waitForEvent('download')
 	await page.getByRole('button', { name: 'Download WAV' }).click()
 	const download = await downloadPromise
@@ -111,13 +112,13 @@ test('preview, stereo export, cleanup and corrupt-file recovery stay local', asy
 		mimeType: 'audio/wav',
 		buffer: Buffer.from('not audio'),
 	})
-	await page.getByRole('button', { name: 'Create my version' }).click()
+	await page.getByRole('button', { name: 'Prepare preview' }).click()
 	await expect(page.locator('.error-message[role=alert]')).toContainText(
 		'could not be prepared',
 	)
 	await page.getByLabel('Audio source file', { exact: true }).setInputFiles(stereoWav())
-	await page.getByRole('button', { name: 'Create my version' }).click()
-	await expect(page.getByText('Your version is ready')).toBeVisible()
+	await page.getByRole('button', { name: 'Prepare preview' }).click()
+	await expect(page.getByText('Preview and export')).toBeVisible()
 	await page.setViewportSize({ width: 390, height: 844 })
 	await page.emulateMedia({ reducedMotion: 'reduce' })
 	await page.evaluate(() => window.scrollTo(0, 0))
@@ -148,14 +149,14 @@ test('cancelled preparation cannot publish late success', async ({ page }) => {
 	})
 	await openStudio(page)
 	await page.getByLabel('Audio source file', { exact: true }).setInputFiles(stereoWav())
-	await page.getByRole('button', { name: 'Create my version' }).click()
+	await page.getByRole('button', { name: 'Prepare preview' }).click()
 	await page.waitForFunction(() => 'releaseDecode' in window)
 	await page.getByRole('button', { name: 'Cancel processing' }).click()
 	await page.evaluate(() =>
 		(window as unknown as { releaseDecode: () => void }).releaseDecode(),
 	)
-	await expect(page.getByRole('button', { name: 'Create my version' })).toBeEnabled()
-	await expect(page.getByText('Your version is ready')).not.toBeVisible()
+	await expect(page.getByRole('button', { name: 'Prepare preview' })).toBeEnabled()
+	await expect(page.getByText('Preview and export')).not.toBeVisible()
 	await expect(page.locator('.error-message[role=alert]')).not.toBeVisible()
 })
 
@@ -179,23 +180,25 @@ test('cancelled metadata probe releases the UI and ignores late metadata', async
 				if (!first) return new NativeAudio()
 				first = false
 				const pending = new PendingAudio()
-				Object.assign(window, { releaseMetadata: () => pending.dispatchEvent(new Event('loadedmetadata')) })
+				Object.assign(window, {
+					releaseMetadata: () => pending.dispatchEvent(new Event('loadedmetadata')),
+				})
 				return pending
 			},
 		})
 	})
 	await openStudio(page)
 	await page.getByLabel('Audio source file', { exact: true }).setInputFiles(stereoWav())
-	await page.getByRole('button', { name: 'Create my version' }).click()
+	await page.getByRole('button', { name: 'Prepare preview' }).click()
 	await page.waitForFunction(() => 'releaseMetadata' in window)
 	await page.getByRole('button', { name: 'Cancel processing' }).click()
-	await expect(page.getByRole('button', { name: 'Create my version' })).toBeEnabled()
+	await expect(page.getByRole('button', { name: 'Prepare preview' })).toBeEnabled()
 	await page.evaluate(() =>
 		(window as unknown as { releaseMetadata: () => void }).releaseMetadata(),
 	)
-	await expect(page.getByText('Your version is ready')).not.toBeVisible()
-	await page.getByRole('button', { name: 'Create my version' }).click()
-	await expect(page.getByText('Your version is ready')).toBeVisible()
+	await expect(page.getByText('Preview and export')).not.toBeVisible()
+	await page.getByRole('button', { name: 'Prepare preview' }).click()
+	await expect(page.getByText('Preview and export')).toBeVisible()
 })
 
 test('decoded duration over the limit rejects a misleading short metadata reading', async ({
@@ -214,14 +217,16 @@ test('decoded duration over the limit rejects a misleading short metadata readin
 	})
 	await openStudio(page)
 	await page.getByLabel('Audio source file', { exact: true }).setInputFiles(stereoWav())
-	await page.getByRole('button', { name: 'Create my version' }).click()
+	await page.getByRole('button', { name: 'Prepare preview' }).click()
 	await expect(page.locator('.error-message[role=alert]')).toContainText('20 minute')
-	await expect(page.getByText('Your version is ready')).not.toBeVisible()
+	await expect(page.getByText('Preview and export')).not.toBeVisible()
 	await page.evaluate(() =>
-		(window as unknown as { restoreDecodedDuration: () => void }).restoreDecodedDuration(),
+		(
+			window as unknown as { restoreDecodedDuration: () => void }
+		).restoreDecodedDuration(),
 	)
-	await page.getByRole('button', { name: 'Create my version' }).click()
-	await expect(page.getByText('Your version is ready')).toBeVisible()
+	await page.getByRole('button', { name: 'Prepare preview' }).click()
+	await expect(page.getByText('Preview and export')).toBeVisible()
 })
 
 test('cancelled export produces no download and the next export succeeds', async ({
@@ -244,8 +249,8 @@ test('cancelled export produces no download and the next export succeeds', async
 	})
 	await openStudio(page)
 	await page.getByLabel('Audio source file', { exact: true }).setInputFiles(stereoWav())
-	await page.getByRole('button', { name: 'Create my version' }).click()
-	await expect(page.getByText('Your version is ready')).toBeVisible()
+	await page.getByRole('button', { name: 'Prepare preview' }).click()
+	await expect(page.getByText('Preview and export')).toBeVisible()
 	let downloads = 0
 	page.on('download', () => downloads++)
 	await page.getByRole('button', { name: 'Download WAV' }).click()
@@ -257,7 +262,7 @@ test('cancelled export produces no download and the next export succeeds', async
 	await expect(page.getByRole('button', { name: 'Download WAV' })).toBeEnabled()
 	expect(downloads).toBe(0)
 	await page.getByRole('button', { name: 'Play preview' }).click()
-	await expect(page.getByRole('button', { name: 'Pause preview' })).toBeVisible()
+	await expect(page.getByRole('button', { name: 'Stop preview' })).toBeVisible()
 	const download = page.waitForEvent('download')
 	await page.getByRole('button', { name: 'Download WAV' }).click()
 	await download

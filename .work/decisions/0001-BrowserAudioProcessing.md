@@ -24,7 +24,8 @@ requests for its own code and assets.
 
 Input format support depends on the browser's decoder, and the device must have
 enough memory for decoded audio and rendered output. The
-[studio page](../../pages/index.vue) owns the session and audio lifecycle.
+[studio page](../../pages/index.vue) owns the session, and the
+[audio engine](../../utils/audio-engine.ts) owns preview and render resources.
 The [browser journeys](../../tests/browser/audio.spec.ts) exercise the privacy,
 cancellation, and cleanup boundaries. This decision enables
 [static hosting](0002-StaticSiteHosting.md).

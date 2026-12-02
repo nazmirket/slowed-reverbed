@@ -1,5 +1,8 @@
-import tailwindcss from '@tailwindcss/vite'
 import { defineNuxtConfig } from 'nuxt/config'
+
+const title = 'Slowed & Reverbed'
+const description =
+	'Slow down audio, add reverb, and export a WAV. Files stay on your device.'
 
 export default defineNuxtConfig({
 	app: {
@@ -7,7 +10,7 @@ export default defineNuxtConfig({
 			htmlAttrs: {
 				lang: 'en',
 			},
-			title: 'Slowed & Reverbed — Private Browser Audio Studio',
+			title,
 			meta: [
 				{
 					charset: 'utf-8',
@@ -18,8 +21,7 @@ export default defineNuxtConfig({
 				},
 				{
 					name: 'description',
-					content:
-						'Slow down and add reverb to MP3, WAV, M4A, FLAC, OGG, and more in a private browser audio studio. Processing stays on your device.',
+					content: description,
 				},
 				{
 					name: 'robots',
@@ -27,7 +29,7 @@ export default defineNuxtConfig({
 				},
 				{
 					name: 'theme-color',
-					content: '#171521',
+					content: '#101116',
 				},
 				{
 					property: 'og:type',
@@ -39,12 +41,11 @@ export default defineNuxtConfig({
 				},
 				{
 					property: 'og:title',
-					content: 'Slowed & Reverbed — Private Browser Audio Studio',
+					content: title,
 				},
 				{
 					property: 'og:description',
-					content:
-						'Slow down songs, add atmosphere, and export a WAV. Your audio stays on this device.',
+					content: description,
 				},
 				{
 					property: 'og:image',
@@ -60,11 +61,11 @@ export default defineNuxtConfig({
 				},
 				{
 					property: 'og:image:alt',
-					content: 'Pink music notes on a deep violet background',
+					content: 'Slowed & Reverbed title next to a dusk landscape',
 				},
 				{
 					property: 'og:site_name',
-					content: 'Slowed & Reverbed',
+					content: title,
 				},
 				{
 					name: 'twitter:card',
@@ -72,12 +73,11 @@ export default defineNuxtConfig({
 				},
 				{
 					name: 'twitter:title',
-					content: 'Slowed & Reverbed — Private Browser Audio Studio',
+					content: title,
 				},
 				{
 					name: 'twitter:description',
-					content:
-						'Slow down songs, add atmosphere, and export a WAV in your browser.',
+					content: description,
 				},
 				{
 					name: 'twitter:image',
@@ -91,9 +91,9 @@ export default defineNuxtConfig({
 				},
 				{
 					rel: 'icon',
-					type: 'image/png',
-					href: '/favicon.png',
-					sizes: '512x512',
+					type: 'image/svg+xml',
+					href: '/mark.svg',
+					sizes: 'any',
 				},
 				{
 					rel: 'icon',
@@ -118,10 +118,9 @@ export default defineNuxtConfig({
 					innerHTML: JSON.stringify({
 						'@context': 'https://schema.org',
 						'@type': 'WebApplication',
-						name: 'Slowed & Reverbed',
+						name: title,
 						url: 'https://sr.mirket.dev/',
-						description:
-							'Slow down and add reverb to audio privately in your browser, then export a WAV.',
+						description,
 						applicationCategory: 'MultimediaApplication',
 						operatingSystem: 'Any',
 						browserRequirements: 'Requires a modern browser with Web Audio API support.',
@@ -138,13 +137,9 @@ export default defineNuxtConfig({
 
 	css: ['~/assets/css/style.css'],
 
-	ssr: true,
+	devtools: { enabled: false },
 
 	devServer: {
 		port: 9333,
-	},
-
-	vite: {
-		plugins: [tailwindcss()],
 	},
 })

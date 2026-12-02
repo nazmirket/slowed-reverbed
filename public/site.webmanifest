@@ -1,12 +1,12 @@
 {
 	"name": "Slowed & Reverbed",
 	"short_name": "Slowed & Reverbed",
-	"description": "A private browser audio studio for slowing down songs, adding reverb, and exporting WAV files.",
+	"description": "Slow down audio, add reverb, and export a WAV. Files stay on your device.",
 	"start_url": "/",
 	"scope": "/",
 	"display": "standalone",
-	"background_color": "#171521",
-	"theme_color": "#171521",
+	"background_color": "#101116",
+	"theme_color": "#101116",
 	"icons": [
 		{
 			"src": "/favicon.png",

@@ -8,14 +8,14 @@ effects, and export run locally; selected files are not uploaded.
 
 [Open the audio studio](https://sr.mirket.dev/) · [Local development](#local-development) · [Deployment](#container-deployment) · [Report an issue](https://github.com/nazmirket/slowed-reverbed/issues)
 
-[![Slowed & Reverbed audio studio with a local file-selection workspace](docs/images/preview.png)](https://sr.mirket.dev/)
+[![Slowed & Reverbed](public/og-image.png)](https://sr.mirket.dev/)
 
 ## Make a track
 
-1. Choose an audio file from your device.
-2. Set the slowdown amount and reverb level.
-3. Preview the sound and adjust the controls.
-4. Render and download the result as a WAV file.
+1. Drop an audio file into the editor, or select **Choose file**.
+2. Set the slowdown and reverb mix, then select **Prepare preview**.
+3. Select **Play preview** to listen, or **Edit effects** to return to the controls.
+4. Select **Download WAV** to render and save the result. **Start over** clears the session.
 
 Slowing playback also lowers pitch. The render includes the reverb tail so the
 effect can fade out after the track ends.
@@ -31,12 +31,12 @@ effect can fade out after the track ends.
 Supported input formats depend on your browser's audio decoder. Common choices
 include MP3, WAV, M4A, OGG, and FLAC. Decoded audio and the rendered output use
 memory, so large tracks may exceed the resources available on smaller devices.
-The site still makes normal network requests to load its code and assets;
-local audio processing does not imply offline availability.
+The site still loads its code and assets over the network. Reloading clears the
+session, and audio already downloaded stays on your device.
 
 ## Local development
 
-Use **Node.js 22–24** and **pnpm 10.33.0**.
+Use **Node.js 22.22.3+ (22.x) or 24.15.0+ (24.x)** and **pnpm 10.33.0**.
 
 ```sh
 git clone https://github.com/nazmirket/slowed-reverbed.git
@@ -48,22 +48,23 @@ pnpm dev
 
 Open the local URL printed by Nuxt, usually `http://localhost:9333`.
 No database, API service, or account credentials are required to process audio.
-For container checks on macOS, use [OrbStack with Docker Compose](#local-container-validation).
+For container checks on macOS, see [local container validation](#local-container-validation).
 
 ## Project structure
 
 | Path | Responsibility |
 | --- | --- |
-| `pages/index.vue` | File selection, playback, effect controls, rendering, and download |
+| `pages/index.vue` | Studio UI, session state, file selection and cancellation |
+| `utils/audio-engine.ts` | Live preview, offline rendering, and WAV download |
 | `utils/audio.ts` | Audio limits, validation, playback rates, and output duration |
 | `utils/audio-metadata.ts` | Cancellable metadata validation before full decoding |
 | `utils/*.test.ts` | Audio utility, timeout and cleanup regression tests |
 | `tests/browser/` | Real-browser audio journeys and failure probes |
-| `design/tokens.json` | Palette source for the committed `assets/css/tokens.css` |
+| `design/tokens.json`, `assets/css/` | Palette source, generated tokens and plain CSS |
 | `public/` | Static assets and site metadata |
 | `docker/nginx.conf` | Static hosting and health endpoint |
 
-The app uses Nuxt, Vue, TypeScript, Tailwind CSS, Tone.js, and
+The app uses Nuxt, Vue, TypeScript, plain CSS, Tone.js, and
 `audiobuffer-to-wav`. See the decisions on
 [browser audio processing](.work/decisions/0001-BrowserAudioProcessing.md) and
 [static hosting](.work/decisions/0002-StaticSiteHosting.md).

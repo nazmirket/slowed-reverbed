@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="336" viewBox="0 0 720 336">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#131524"/>
+      <stop offset=".6" stop-color="#383951"/>
+      <stop offset="1" stop-color="#ad6b70"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#343342"/>
+      <stop offset="1" stop-color="#11131b"/>
+    </linearGradient>
+    <pattern id="scanlines" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 3.5h4" stroke="#11121a" stroke-opacity=".22"/>
+    </pattern>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h720v232H0z"/>
+  <circle cx="502" cy="108" r="49" fill="#fa9e89"/>
+  <path d="M455 118h95m-91 10h86m-78 10h71m-62 8h52" fill="none" stroke="#4f455c" stroke-width="2" opacity=".66"/>
+  <path d="M91 59h2m113-22h2m66 71h2m77-41h2m42-32h2m218 41h2m50 29h2m-549 9h2" fill="none" stroke="#debdba" stroke-linecap="round" opacity=".72"/>
+  <path d="M0 185l83-18 73 4 48-12 50 13 83-25 53 16 50-4 35 19 45-8 50 13 90-31 60 20v60H0z" fill="#333547"/>
+  <path d="M0 190l87 18 68-19 45 11 124-18 64 18 85-8 92 12 80-30 75-8v66H0z" fill="#242635"/>
+  <path fill="url(#water)" d="M0 212h720v124H0z"/>
+  <path d="M0 212h720" stroke="#ad7f86" opacity=".38"/>
+  <path d="M441 218h87m-53 7h99m-121 9h77m-101 9h106m-61 10h105m-130 14h79m-46 11h68m-116 12h97" stroke="#b58085" stroke-width="2" opacity=".53"/>
+  <path d="M31 234h118m143 10h70m-138 15h73m194 47h109m-468-15h110m387-53h59m-71 48h84" stroke="#a094ab" opacity=".31"/>
+  <path d="M0 270l62-16 55 8 68 25 48 4 80 45H0zM720 263l-60 8-48 22-38 5-63 38h209z" fill="#0d0f16"/>
+  <g fill="none" stroke="#0d0f16" stroke-linecap="round">
+    <path d="M132 57v231m-24-213h49m-43 13h36m91 40v165m-16-155h31m-25 10h20m57 13v173m-9-161h18" stroke-width="4"/>
+    <path d="M0 12q80 48 108 63 63 57 117 63 54 32 77 34M0 32q68 45 114 56 63 51 117 60 50 28 78 27M157 75q34 47 99 63 32 25 61 34" stroke-width="1.7"/>
+  </g>
+  <path fill="url(#scanlines)" d="M0 0h720v336H0z"/>
+  <path d="M25 44V25h19m632 0h19v19M25 292v19h19m632 0h19v-19" stroke="#d6b0b2" fill="none" opacity=".6"/>
+</svg>

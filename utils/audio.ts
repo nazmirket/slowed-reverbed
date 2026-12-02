@@ -9,7 +9,23 @@ export const REVERB_PREDELAY_SECONDS = 0.01
 export const MAX_FILE_SIZE_BYTES = 150 * 1024 * 1024
 export const MAX_AUDIO_DURATION_SECONDS = 20 * 60
 
-const SUPPORTED_AUDIO_EXTENSION = /\.(aac|flac|m4a|mp3|mp4|oga|ogg|opus|wav|wave|webm)$/i
+const AUDIO_EXTENSIONS = [
+	'aac',
+	'flac',
+	'm4a',
+	'mp3',
+	'mp4',
+	'oga',
+	'ogg',
+	'opus',
+	'wav',
+	'wave',
+	'webm',
+]
+export const AUDIO_FILE_ACCEPT = [
+	'audio/*',
+	...AUDIO_EXTENSIONS.map(ext => `.${ext}`),
+].join(',')
 
 type AudioFileDetails = Pick<File, 'name' | 'size' | 'type'>
 
@@ -48,8 +64,9 @@ export function getRenderDuration(
 }
 
 export function validateAudioFile(file: AudioFileDetails): string | null {
+	const extension = /\.([^.]+)$/.exec(file.name.toLowerCase())?.[1]
 	const isSupportedType =
-		file.type.startsWith('audio/') || SUPPORTED_AUDIO_EXTENSION.test(file.name)
+		file.type.startsWith('audio/') || AUDIO_EXTENSIONS.includes(extension ?? '')
 
 	if (!isSupportedType) {
 		return 'Choose a supported audio file such as MP3, WAV, M4A, FLAC, OGG, or WebM.'
@@ -60,7 +77,7 @@ export function validateAudioFile(file: AudioFileDetails): string | null {
 	}
 
 	if (file.size > MAX_FILE_SIZE_BYTES) {
-		return 'The selected file is larger than the 150 MB browser-processing limit.'
+		return 'The selected file is larger than the 150 MiB browser-processing limit.'
 	}
 
 	return null

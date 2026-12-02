@@ -52,7 +52,7 @@ describe('file validation', () => {
 				size: MAX_FILE_SIZE_BYTES + 1,
 				type: 'audio/wav',
 			}),
-		).toMatch(/150 MB/)
+		).toMatch(/150 MiB/)
 	})
 
 	it('keeps the documented duration limit stable', () => {

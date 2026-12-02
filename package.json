@@ -4,7 +4,7 @@
 	"type": "module",
 	"packageManager": "pnpm@10.33.0",
 	"engines": {
-		"node": ">=22 <25"
+		"node": "^22.22.3 || ^24.15.0"
 	},
 	"scripts": {
 		"audit": "pnpm audit --prod && pnpm audit --audit-level high",
@@ -22,50 +22,32 @@
 	},
 	"devDependencies": {
 		"@eslint/js": "10.0.1",
-		"@playwright/test": "1.64.1",
-		"@tailwindcss/vite": "4.3.3",
+		"@playwright/test": "1.65.2",
 		"@types/audiobuffer-to-wav": "1.0.4",
-		"eslint": "10.8.0",
-		"eslint-config-prettier": "10.1.8",
-		"eslint-plugin-vue": "10.11.1",
-		"globals": "17.8.0",
-		"nuxt": "4.6.4",
-		"prettier": "3.9.6",
-		"serve": "14.2.6",
-		"tailwindcss": "4.3.3",
-		"typescript": "5.8.3",
-		"typescript-eslint": "8.65.0",
-		"vitest": "4.1.12",
-		"vue-eslint-parser": "10.4.1",
-		"vue-tsc": "3.3.9"
+		"eslint": "10.16.0",
+		"eslint-config-prettier": "10.1.9",
+		"eslint-plugin-vue": "10.13.0",
+		"globals": "17.15.0",
+		"nuxt": "4.7.1",
+		"prettier": "3.10.1",
+		"serve": "14.2.8",
+		"typescript": "6.0.3",
+		"typescript-eslint": "8.74.0",
+		"vitest": "5.1.2",
+		"vue-eslint-parser": "10.5.1",
+		"vue-tsc": "3.3.14"
 	},
 	"dependencies": {
 		"audiobuffer-to-wav": "1.0.0",
-		"tone": "14.9.17"
+		"tone": "15.1.22",
+		"vue": "3.5.46"
 	},
 	"pnpm": {
 		"onlyBuiltDependencies": [
-			"@parcel/watcher",
 			"esbuild"
 		],
 		"overrides": {
-			"brace-expansion": "5.0.12",
-			"postcss-selector-parser@<7.1.6": "7.1.6",
-			"qs@>=6.0.0 <6.16.0": "6.16.0",
-			"source-map-js@<1.2.2": "1.2.2",
-			"flatted@<3.4.4": "3.4.4",
-			"glob@>=10.2.0 <10.5.0": "10.5.0",
-			"lodash@>=4.0.0 <4.18.1": "4.18.1",
-			"lodash-es@>=4.0.0 <4.18.1": "4.18.1",
-			"minimatch@>=5.0.0 <5.1.8": "5.1.8",
-			"minimatch@>=9.0.0 <9.0.7": "9.0.7",
-			"node-forge": "1.4.2",
-			"picomatch@>=2.0.0 <2.3.2": "2.3.2",
-			"picomatch@>=4.0.0 <4.0.5": "4.0.5",
-			"rollup@>=4.0.0 <4.62.3": "4.62.3",
-			"tar@>=7.0.0 <7.5.22": "7.5.22",
-			"uuid@>=11.0.0 <11.1.1": "11.1.1",
-			"compression@<1.8.2": "1.8.2"
+			"@mapbox/node-pre-gyp>tar": "8.0.5"
 		}
 	}
 }

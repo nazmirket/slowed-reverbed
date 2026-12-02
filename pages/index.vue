@@ -1,481 +1,442 @@
 <template>
-	<main class="app-shell">
-		<div class="app-orbit app-orbit--one" aria-hidden="true"></div>
-		<div class="app-orbit app-orbit--two" aria-hidden="true"></div>
+	<div class="site-frame">
+		<main>
+			<section class="hero" aria-labelledby="page-title">
+				<img class="hero-art" src="/nightscape.svg" width="720" height="336" alt="" />
+				<div class="hero-copy">
+					<h1 id="page-title">Slowed <span>&amp; Reverbed</span></h1>
+					<p class="hero-description">Slow down audio, add reverb, and export a WAV.</p>
+				</div>
+			</section>
 
-		<div class="app-frame">
-			<header class="site-header">
-				<a class="brand" href="/" aria-label="Slowed and Reverbed home">
-					<span class="brand-mark" aria-hidden="true"
-						><span></span><span></span><span></span><span></span
-					></span>
-					<span class="brand-copy"
-						><strong>slowed<span>&amp;</span>reverbed</strong
-						><small>private audio studio</small></span
-					>
-				</a>
-				<p class="header-note"
-					><span class="status-dot" aria-hidden="true"></span>Runs locally in your
-					browser</p
+			<section class="workbench" aria-labelledby="editor-title">
+				<div class="deck-heading">
+					<h2 id="editor-title">Audio editor</h2>
+					<ol class="steps" aria-label="Editing steps">
+						<li :aria-current="stage === 'source' ? 'step' : undefined"
+							><span>01</span> Source</li
+						>
+						<li :aria-current="stage === 'effects' ? 'step' : undefined"
+							><span>02</span> Effects</li
+						>
+						<li :aria-current="stage === 'output' ? 'step' : undefined"
+							><span>03</span> Output</li
+						>
+					</ol>
+				</div>
+
+				<input
+					ref="fileInput"
+					class="visually-hidden"
+					tabindex="-1"
+					aria-label="Audio source file"
+					type="file"
+					:accept="AUDIO_FILE_ACCEPT"
+					@change="handleFileChange"
+				/>
+
+				<div
+					v-if="!file"
+					class="source-empty"
+					:class="{ 'is-dragging': isDragging }"
+					@dragover.prevent="handleDragOver"
+					@dragleave="handleDragLeave"
+					@drop.prevent="handleDrop"
 				>
-			</header>
-
-			<div class="studio-layout">
-				<section class="intro-panel" aria-labelledby="page-title">
-					<p class="eyebrow">A softer kind of loud</p>
-					<h1 id="page-title">Shape the<br /><em>atmosphere.</em></h1>
-					<p class="intro-copy"
-						>Slow the tempo, open the room, and make a version that feels like yours. Your
-						audio never leaves this device.</p
-					>
-					<div class="signal-line" aria-hidden="true"
-						><span></span><span></span><span></span><span></span><span></span><span></span
-						><span></span><span></span><span></span><span></span><span></span><span></span
-						><span></span><span></span><span></span><span></span
-					></div>
-					<div class="process-note"
-						><span class="process-number">01</span
-						><span
-							>Choose a source, make it yours,<br />take the finished WAV with you.</span
-						></div
-					>
-				</section>
-
-				<section class="workbench" aria-labelledby="editor-title">
-					<div class="workbench-topline">
-						<div
-							><p class="eyebrow eyebrow--dark">Your session</p
-							><h2 id="editor-title">Audio workspace</h2></div
-						>
-						<span class="session-pill"
-							><span class="status-dot status-dot--dark" aria-hidden="true"></span>Local
-							only</span
-						>
+					<div class="source-copy">
+						<h3>Drop an audio file</h3>
+						<p>MP3, WAV, M4A, FLAC, OGG, or WebM</p>
+						<p>Max. 150 MiB, 20 minutes</p>
 					</div>
+					<button
+						ref="chooseButton"
+						type="button"
+						class="button button-primary"
+						@click="fileInput?.click()"
+					>
+						Choose file <span aria-hidden="true">+</span>
+					</button>
+				</div>
 
-					<input
-						ref="fileInput"
-						aria-label="Audio source file"
-						class="visually-hidden"
-						type="file"
-						accept="audio/*,.aac,.flac,.m4a,.mp3,.mp4,.oga,.ogg,.opus,.wav,.wave,.webm"
-						@change="handleFileChange"
-					/>
-
-					<div v-if="!file" class="empty-state">
-						<div class="upload-visual" aria-hidden="true"
-							><div class="upload-orb"><span></span></div
-							><div class="upload-wave upload-wave--one"></div
-							><div class="upload-wave upload-wave--two"></div
-						></div>
-						<h3>Start with a sound</h3>
-						<p>MP3, WAV, M4A, FLAC, OGG, or WebM<br />up to 150 MB and 20 minutes</p>
+				<template v-else>
+					<div class="track-row">
+						<div class="track-copy">
+							<span class="label">Source track</span>
+							<strong :title="file.name">{{ file.name }}</strong>
+						</div>
 						<button
 							type="button"
-							class="button button--primary button--wide"
-							:disabled="isLoading"
+							class="button button-secondary"
+							:disabled="!!busy"
 							@click="fileInput?.click()"
-							><span>Choose an audio file</span
-							><span class="button-arrow" aria-hidden="true">↗</span></button
 						>
-						<p class="privacy-note"
-							><span aria-hidden="true">✦</span> Nothing is uploaded. Processing happens
-							on this device.</p
-						>
+							Change file
+						</button>
 					</div>
 
-					<div v-else class="editor-state">
-						<div class="source-card">
-							<div class="source-icon" aria-hidden="true"
-								><span></span><span></span><span></span><span></span
-							></div>
-							<div class="source-details"
-								><span class="source-label">{{
-									isConverted ? 'Finished version' : 'Source audio'
-								}}</span
-								><strong :title="file.name">{{ file.name }}</strong
-								><span
-									>{{ file.type || 'Audio file' }} <i aria-hidden="true">·</i> stays on
-									this device</span
-								></div
-							>
-							<button
-								type="button"
-								class="icon-button"
-								aria-label="Choose a different audio file"
-								:disabled="isLoading"
-								@click="fileInput?.click()"
-								>↗</button
-							>
-						</div>
-
-						<div v-if="!isConverted" class="settings-panel">
-							<div class="settings-heading"
-								><div
-									><span class="eyebrow eyebrow--dark">Make it yours</span
-									><h3>Shape the sound</h3></div
-								><span class="settings-hint">Adjust, then preview</span></div
-							>
-							<div class="slider-stack">
-								<label class="slider-control"
-									><span class="slider-meta"
-										><span>Slowdown</span
-										><strong>{{ slowdown }}<small>%</small></strong></span
-									><span class="slider-caption"
-										><span>Original</span><span>Dreamy</span></span
-									><input
-										v-model.number="slowdown"
-										class="range-input"
-										type="range"
-										:style="{ '--range-fill': slowdownFill }"
-										:min="MIN_SLOWDOWN_PERCENT"
-										:max="MAX_SLOWDOWN_PERCENT"
-										:aria-label="`Slowdown percentage: ${slowdown}`"
-								/></label>
-								<label class="slider-control"
-									><span class="slider-meta"
-										><span>Reverb</span
-										><strong>{{ reverb }}<small>/10</small></strong></span
-									><span class="slider-caption"
-										><span>Close</span><span>Wide open</span></span
-									><input
-										v-model.number="reverb"
-										class="range-input"
-										type="range"
-										:style="{ '--range-fill': reverbFill }"
-										:min="MIN_REVERB_LEVEL"
-										:max="MAX_REVERB_LEVEL"
-										:aria-label="`Reverb level: ${reverb}`"
-								/></label>
+					<div v-if="!preview" class="effects">
+						<div class="effects-controls">
+							<div class="effect-control">
+								<div class="effect-heading">
+									<label for="slowdown">Slowdown</label>
+									<output for="slowdown">{{ slowdown }}%</output>
+								</div>
+								<input
+									id="slowdown"
+									ref="slowdownInput"
+									v-model.number="slowdown"
+									type="range"
+									:min="MIN_SLOWDOWN_PERCENT"
+									:max="MAX_SLOWDOWN_PERCENT"
+									:disabled="!!busy"
+								/>
+								<p>{{ playbackRate }}&times; speed. Also lowers pitch.</p>
 							</div>
+							<div class="effect-control">
+								<div class="effect-heading">
+									<label for="reverb">Reverb mix</label>
+									<output for="reverb">{{ reverb }}/10</output>
+								</div>
+								<input
+									id="reverb"
+									v-model.number="reverb"
+									type="range"
+									:min="MIN_REVERB_LEVEL"
+									:max="MAX_REVERB_LEVEL"
+									:disabled="!!busy"
+								/>
+							</div>
+						</div>
+						<button
+							ref="createButton"
+							type="button"
+							class="button button-primary"
+							:disabled="!!busy"
+							@click="convert"
+						>
+							Prepare preview <span aria-hidden="true">&rarr;</span>
+						</button>
+					</div>
+
+					<div v-else class="output">
+						<h3 class="output-title">
+							<span
+								class="playback-indicator"
+								:class="{ 'is-playing': isPlaying }"
+								aria-hidden="true"
+							>
+								<span></span><span></span><span></span>
+							</span>
+							Preview and export
+						</h3>
+						<p>{{ slowdown }}% slower · Reverb {{ reverb }}/10</p>
+						<div class="output-actions">
+							<button
+								ref="playButton"
+								type="button"
+								class="button button-secondary"
+								:disabled="!!busy"
+								@click="togglePlayback"
+							>
+								<span v-if="isPlaying" aria-hidden="true">&#9632;</span>
+								<span v-else aria-hidden="true">&#9654;</span>
+								{{ isPlaying ? 'Stop preview' : 'Play preview' }}
+							</button>
+							<button
+								ref="downloadButton"
+								type="button"
+								class="button button-primary"
+								:disabled="!!busy"
+								@click="download"
+							>
+								Download WAV <span aria-hidden="true">&darr;</span>
+							</button>
 							<button
 								type="button"
-								class="button button--primary button--wide"
-								:disabled="isLoading"
-								@click="convert"
-								><span>{{
-									isLoading ? 'Preparing your sound…' : 'Create my version'
-								}}</span
-								><span class="button-arrow" aria-hidden="true">→</span></button
+								class="button button-text"
+								:disabled="!!busy"
+								@click="editEffects"
+								>Edit effects</button
 							>
-						</div>
-
-						<div v-else class="result-panel">
-							<div class="result-banner"
-								><span class="result-check" aria-hidden="true">✓</span
-								><span
-									><strong>Your version is ready</strong
-									><small>Listen back or save the WAV</small></span
-								></div
-							>
-							<div class="result-wave" aria-hidden="true"
-								><span
-									v-for="bar in 32"
-									:key="bar"
-									:style="{ height: `${18 + ((bar * 17) % 52)}%` }"
-								></span
-							></div>
-							<div class="result-actions"
-								><button
-									type="button"
-									class="play-button"
-									:disabled="isLoading"
-									:aria-label="isPlaying ? 'Pause preview' : 'Play preview'"
-									@click="togglePlayback"
-									><img v-if="!isPlaying" src="/play.svg" alt="" /><img
-										v-else
-										src="/pause.svg"
-										alt="" /></button
-								><button
-									type="button"
-									class="button button--primary"
-									:disabled="isLoading"
-									@click="download"
-									><span>{{ isLoading ? 'Rendering…' : 'Download WAV' }}</span
-									><span class="button-arrow" aria-hidden="true">↓</span></button
-								><button
-									type="button"
-									class="button button--quiet"
-									:disabled="isLoading"
-									@click="reset"
-									>Start over</button
-								></div
+							<button
+								type="button"
+								class="button button-text"
+								:disabled="!!busy"
+								@click="reset"
+								>Start over</button
 							>
 						</div>
 					</div>
+				</template>
 
+				<p v-if="errorMessage" class="error-message" role="alert">{{ errorMessage }}</p>
+				<div class="deck-footer">
+					<p role="status"
+						><span
+							v-if="busy && !isCancelling"
+							class="activity-dot"
+							aria-hidden="true"
+						></span
+						>{{ statusMessage }}</p
+					>
 					<button
-						v-if="isLoading"
+						v-if="busy"
+						ref="cancelButton"
 						type="button"
-						class="button button--quiet"
+						class="button button-secondary"
+						:disabled="isCancelling"
 						@click="cancelOperation"
-						>Cancel processing</button
 					>
-					<p v-if="errorMessage" class="error-message" role="alert"
-						><span aria-hidden="true">!</span>{{ errorMessage }}</p
-					>
-					<p class="status-message" aria-live="polite"
-						><span class="status-bar" aria-hidden="true"></span>{{ statusMessage }}</p
-					>
-				</section>
-			</div>
+						Cancel processing
+					</button>
+				</div>
+			</section>
+		</main>
 
-			<footer class="site-footer"
-				><span>Made for late-night listening</span
-				><a href="https://github.com/nazmirket"
-					>@nazmirket <span aria-hidden="true">↗</span></a
-				><span>Browser audio · no uploads</span></footer
+		<footer class="site-footer">
+			<p>Files stay on your device.</p>
+			<a href="https://github.com/nazmirket/slowed-reverbed"
+				>Source on GitHub <span aria-hidden="true">&nearr;</span></a
 			>
-		</div>
-	</main>
+		</footer>
+	</div>
 </template>
 
 <script setup lang="ts">
-import btow from 'audiobuffer-to-wav'
-import { readAudioDuration } from '~/utils/audio-metadata'
-import { computed, onBeforeUnmount, ref } from 'vue'
 import {
+	computed,
+	nextTick,
+	onBeforeUnmount,
+	ref,
+	shallowRef,
+	useTemplateRef,
+	type Ref,
+} from 'vue'
+import {
+	AUDIO_FILE_ACCEPT,
 	DEFAULT_REVERB_LEVEL,
 	DEFAULT_SLOWDOWN_PERCENT,
 	MAX_REVERB_LEVEL,
 	MAX_SLOWDOWN_PERCENT,
 	MIN_REVERB_LEVEL,
 	MIN_SLOWDOWN_PERCENT,
-	REVERB_DECAY_SECONDS,
-	REVERB_PREDELAY_SECONDS,
-	getDownloadFileName,
 	getPlaybackRate,
-	getRenderDuration,
-	getWetMix,
-	validateAudioDuration,
 	validateAudioFile,
 } from '~/utils/audio'
+import {
+	AudioDurationError,
+	exportWav,
+	preparePreview,
+	type AudioPreview,
+} from '~/utils/audio-engine'
 
-const fileInput = ref<HTMLInputElement | null>(null)
-const file = ref<File | null>(null)
+const fileInput = useTemplateRef('fileInput')
+const chooseButton = useTemplateRef('chooseButton')
+const slowdownInput = useTemplateRef('slowdownInput')
+const createButton = useTemplateRef('createButton')
+const playButton = useTemplateRef('playButton')
+const downloadButton = useTemplateRef('downloadButton')
+const cancelButton = useTemplateRef('cancelButton')
+
+const file = shallowRef<File | null>(null)
+const preview = shallowRef<AudioPreview | null>(null)
 const slowdown = ref(DEFAULT_SLOWDOWN_PERCENT)
+const playbackRate = computed(() => getPlaybackRate(slowdown.value).toFixed(2))
 const reverb = ref(DEFAULT_REVERB_LEVEL)
-const isLoading = ref(false)
-const isConverted = ref(false)
+const busy = ref<'prepare' | 'export' | null>(null)
 const isPlaying = ref(false)
+const isCancelling = ref(false)
+const isDragging = ref(false)
 const errorMessage = ref('')
-const sourceUrl = ref('')
 
-let player: import('tone').Player | null = null
-let reverbEffect: import('tone').Reverb | null = null
-let sourceObjectUrl = ''
-let operation: AbortController | null = null
+let sourceUrl: string | undefined
+let operation: AbortController | undefined
 let disposed = false
 
+const stage = computed(() =>
+	preview.value ? 'output' : file.value ? 'effects' : 'source',
+)
 const statusMessage = computed(() => {
-	if (isLoading.value) return 'Processing locally in your browser…'
-	if (isConverted.value)
-		return 'Ready to preview or download. Your file stays on this device.'
-	if (file.value) return 'Choose your settings, then create your version.'
-	return 'Choose an audio file to begin. Files are processed locally in your browser.'
+	if (isCancelling.value) return 'Cancelling processing…'
+	if (busy.value === 'prepare') return 'Preparing preview…'
+	if (busy.value === 'export') return 'Rendering WAV…'
+	if (preview.value) return 'Preview ready.'
+	return ''
 })
 
-const slowdownFill = computed(
-	() =>
-		`${((slowdown.value - MIN_SLOWDOWN_PERCENT) / (MAX_SLOWDOWN_PERCENT - MIN_SLOWDOWN_PERCENT)) * 100}%`,
-)
-const reverbFill = computed(
-	() =>
-		`${((reverb.value - MIN_REVERB_LEVEL) / (MAX_REVERB_LEVEL - MIN_REVERB_LEVEL)) * 100}%`,
-)
-
-function releaseSourceUrl() {
-	if (!sourceObjectUrl) return
-	URL.revokeObjectURL(sourceObjectUrl)
-	sourceObjectUrl = ''
+function focusAfterUpdate(target: Readonly<Ref<HTMLElement | null>>) {
+	const previousFocus = document.activeElement
+	void nextTick(() => {
+		if (
+			document.activeElement === previousFocus ||
+			document.activeElement === document.body
+		)
+			target.value?.focus()
+	})
 }
-function disposePlayer() {
-	player?.stop()
-	player?.dispose()
-	reverbEffect?.dispose()
-	player = null
-	reverbEffect = null
+
+function releasePreview() {
+	const current = preview.value
+	preview.value = null
 	isPlaying.value = false
+	current?.dispose()
+}
+
+function releaseSource() {
+	releasePreview()
+	if (sourceUrl) URL.revokeObjectURL(sourceUrl)
+	sourceUrl = undefined
+	file.value = null
 }
 
 function handleFileChange(event: Event) {
 	const input = event.target as HTMLInputElement
-	const selectedFile = input.files?.[0] ?? null
-	if (!selectedFile) return
-	if (isLoading.value) {
-		input.value = ''
+	const selectedFile = input.files?.[0]
+	input.value = ''
+	selectFile(selectedFile)
+}
+
+function handleDragOver(event: DragEvent) {
+	if (!event.dataTransfer?.types.includes('Files')) return
+	event.dataTransfer.dropEffect = 'copy'
+	isDragging.value = true
+}
+
+function handleDragLeave(event: DragEvent) {
+	const zone = event.currentTarget as HTMLElement
+	if (!(event.relatedTarget instanceof Node) || !zone.contains(event.relatedTarget))
+		isDragging.value = false
+}
+
+function handleDrop(event: DragEvent) {
+	isDragging.value = false
+	const files = event.dataTransfer?.files
+	if (files && files.length > 1) {
+		errorMessage.value = 'Choose one audio file at a time.'
 		return
 	}
+	selectFile(files?.[0])
+}
+
+function selectFile(selectedFile: File | undefined) {
+	if (!selectedFile || busy.value) return
+	isDragging.value = false
+
+	releaseSource()
 	errorMessage.value = validateAudioFile(selectedFile) ?? ''
-	disposePlayer()
-	releaseSourceUrl()
-	isConverted.value = false
-	sourceUrl.value = ''
-	file.value = errorMessage.value ? null : selectedFile
-	if (file.value) {
-		sourceObjectUrl = URL.createObjectURL(file.value)
-		sourceUrl.value = sourceObjectUrl
+	if (errorMessage.value) {
+		focusAfterUpdate(chooseButton)
+		return
 	}
-	input.value = ''
+	sourceUrl = URL.createObjectURL(selectedFile)
+	file.value = selectedFile
+	focusAfterUpdate(slowdownInput)
+}
+
+async function runOperation(
+	kind: NonNullable<typeof busy.value>,
+	work: (signal: AbortSignal) => Promise<void>,
+) {
+	const controller = new AbortController()
+	operation = controller
+	busy.value = kind
+	errorMessage.value = ''
+	focusAfterUpdate(cancelButton)
+	try {
+		await work(controller.signal)
+	} catch (error) {
+		if (!controller.signal.aborted) {
+			errorMessage.value =
+				error instanceof AudioDurationError
+					? error.message
+					: kind === 'prepare'
+						? 'The audio could not be prepared. Try another supported file.'
+						: 'The WAV could not be rendered. Try a shorter audio file.'
+		}
+	} finally {
+		const restoreFocus =
+			document.activeElement === cancelButton.value ||
+			document.activeElement === document.body
+		operation = undefined
+		busy.value = null
+		isCancelling.value = false
+		if (!disposed && restoreFocus) {
+			const button =
+				kind === 'export' ? downloadButton : preview.value ? playButton : createButton
+			focusAfterUpdate(button)
+		}
+	}
 }
 
 function cancelOperation() {
+	isCancelling.value = true
 	operation?.abort()
 }
 
 async function convert() {
-	if (isLoading.value || !file.value || !sourceUrl.value) return
-	const controller = new AbortController()
-	operation = controller
-	isLoading.value = true
-	errorMessage.value = ''
-	isConverted.value = false
-	disposePlayer()
-	let nextPlayer: import('tone').Player | null = null
-	let nextFilter: import('tone').Reverb | null = null
-	try {
-		const metadataDuration = await readAudioDuration(sourceUrl.value, controller.signal)
-		const metadataError = validateAudioDuration(metadataDuration)
-		if (metadataError) throw new Error(metadataError)
-		const Tone = await import('tone')
-		controller.signal.throwIfAborted()
-		await Tone.start()
-		controller.signal.throwIfAborted()
-		nextPlayer = new Tone.Player()
-		await nextPlayer.load(sourceUrl.value)
-		controller.signal.throwIfAborted()
-		const durationError = validateAudioDuration(nextPlayer.buffer.duration)
-		if (durationError) throw new Error(durationError)
-		nextPlayer.playbackRate = getPlaybackRate(slowdown.value)
-		nextFilter = new Tone.Reverb({
-			decay: REVERB_DECAY_SECONDS,
-			preDelay: REVERB_PREDELAY_SECONDS,
-			wet: getWetMix(reverb.value),
-		}).toDestination()
-		nextPlayer.connect(nextFilter)
-		await nextFilter.ready
-		controller.signal.throwIfAborted()
-		const preparedPlayer = nextPlayer
-		nextPlayer.onstop = () => {
-			if (player === preparedPlayer) isPlaying.value = false
-		}
-		player = nextPlayer
-		reverbEffect = nextFilter
-		nextPlayer = null
-		nextFilter = null
-		isConverted.value = true
-	} catch (error) {
-		if (!disposed && !controller.signal.aborted) {
-			errorMessage.value =
-				error instanceof Error && /20 minute/.test(error.message)
-					? error.message
-					: 'The audio could not be prepared. Try another supported file.'
-		}
-	} finally {
-		nextPlayer?.dispose()
-		nextFilter?.dispose()
-		operation = null
-		isLoading.value = false
-	}
+	const url = sourceUrl
+	if (busy.value || !url) return
+	await runOperation('prepare', async signal => {
+		preview.value = await preparePreview(
+			url,
+			slowdown.value,
+			reverb.value,
+			signal,
+			() => {
+				isPlaying.value = false
+			},
+		)
+	})
 }
 
 async function togglePlayback() {
-	const current = player
-	if (!current || isLoading.value) return
+	const current = preview.value
+	if (!current || busy.value) return
+	errorMessage.value = ''
 	try {
-		const Tone = await import('tone')
-		await Tone.start()
-		if (disposed || player !== current || isLoading.value) return
 		if (isPlaying.value) {
-			current.stop()
+			current.player.stop()
 			isPlaying.value = false
-		} else {
-			current.start()
-			isPlaying.value = true
+			return
 		}
+		await current.resumeContext()
+		if (disposed || preview.value !== current || busy.value || isPlaying.value) return
+		current.player.start()
+		isPlaying.value = true
 	} catch {
-		if (!disposed) errorMessage.value = 'Preview could not start in this browser.'
+		if (preview.value === current)
+			errorMessage.value = 'Preview could not start in this browser.'
 	}
 }
 
 async function download() {
-	if (isLoading.value || !file.value || !player) return
-	const controller = new AbortController()
-	operation = controller
-	const source = player.buffer.get()
-	if (!source) {
-		operation = null
-		return
-	}
-	const filename = getDownloadFileName(file.value.name)
-	const playbackRate = player.playbackRate
-	const wet = reverbEffect?.wet.value ?? getWetMix(reverb.value)
-	isLoading.value = true
+	const current = preview.value
+	const filename = file.value?.name
+	if (busy.value || !current || !filename) return
+	await runOperation('export', signal => {
+		current.player.stop()
+		isPlaying.value = false
+		return exportWav(current, filename, signal)
+	})
+}
+
+function editEffects() {
+	releasePreview()
 	errorMessage.value = ''
-	player.stop()
-	isPlaying.value = false
-	let context: import('tone').OfflineContext | null = null
-	let renderPlayer: import('tone').Player | null = null
-	let filter: import('tone').Reverb | null = null
-	try {
-		const Tone = await import('tone')
-		controller.signal.throwIfAborted()
-		// Explicit context keeps failed/cancelled renders away from the live preview context.
-		context = new Tone.OfflineContext(
-			source.numberOfChannels,
-			getRenderDuration(source.duration, playbackRate),
-			source.sampleRate,
-		)
-		renderPlayer = new Tone.Player({ context, url: source, playbackRate })
-		filter = new Tone.Reverb({
-			context,
-			decay: REVERB_DECAY_SECONDS,
-			preDelay: REVERB_PREDELAY_SECONDS,
-			wet,
-		}).toDestination()
-		renderPlayer.connect(filter)
-		await filter.ready
-		controller.signal.throwIfAborted()
-		renderPlayer.start(0)
-		const buffer = await context.render()
-		controller.signal.throwIfAborted()
-		const audio = buffer.get()
-		if (!audio) throw new Error('No rendered audio')
-		const blob = btow(audio)
-		const downloadUrl = URL.createObjectURL(new Blob([blob], { type: 'audio/wav' }))
-		const link = document.createElement('a')
-		link.href = downloadUrl
-		link.download = filename
-		link.click()
-		// Give the browser a task to consume the download before revoking the URL.
-		setTimeout(() => URL.revokeObjectURL(downloadUrl), 0)
-	} catch {
-		if (!disposed && !controller.signal.aborted)
-			errorMessage.value = 'The WAV could not be rendered. Try a shorter audio file.'
-	} finally {
-		renderPlayer?.dispose()
-		filter?.dispose()
-		context?.dispose()
-		operation = null
-		isLoading.value = false
-	}
+	focusAfterUpdate(slowdownInput)
 }
 
 function reset() {
-	if (isLoading.value) return
-	disposePlayer()
-	releaseSourceUrl()
-	sourceUrl.value = ''
-	file.value = null
-	isConverted.value = false
+	releaseSource()
 	errorMessage.value = ''
 	slowdown.value = DEFAULT_SLOWDOWN_PERCENT
 	reverb.value = DEFAULT_REVERB_LEVEL
+	focusAfterUpdate(chooseButton)
 }
+
 onBeforeUnmount(() => {
 	disposed = true
-	cancelOperation()
-	disposePlayer()
-	releaseSourceUrl()
+	operation?.abort()
+	releaseSource()
 })
 </script>
